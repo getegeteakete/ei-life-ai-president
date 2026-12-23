@@ -28,4 +28,4 @@
 
 - 本ページはモック／デモです。表示データはすべて架空で、実AI・実決済・実データ接続・実送信は行いません。有料APIは使っていません。
 - 成果保証・補助金の採択保証はしていません。補助金の対象は導入会社の自社利用分で、交付決定前の発注・契約はできず、申請代行は行いません。
-- 公開URL：https://ei-life-ai-president.vercel.app/（GitHub `getegeteakete/ei-life-ai-president` の main とVercel Git連携。リポジトリ名とURLは現状のままです）
+- 公開URL：https://uma-ai-president.vercel.app/（GitHub `getegeteakete/ei-life-ai-president` の main とVercel Git連携）
