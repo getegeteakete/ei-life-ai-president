@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuu（空）｜社長は、承認だけ。一人社長向けAI統括システム</title>
+<meta name="description" content="Cuu（空）は、一人〜少人数の社長のためのAI統括システム。問い合わせ・見積・制作進行・保守監視・請求・期限・会議記録をAIが下書き・整理し、社長は承認だけで回します。触れるデモと年864時間削減の試算をご確認ください。">
+<style>
+:root{
+  --ink:#14213a; --muted:#5b6a84; --paper:#fbfcff; --skybg:#eef5ff;
+  --navy:#0e2a52; --navy2:#163a6e; --blue:#2f7de1; --cyan:#19b8d6;
+  --amber:#f59e0b; --orange:#f07300; --line:#dbe6f4; --soft:#eaf2fd;
+  --ok:#14875a; --red:#d64545; --radius:20px;
+  --shadow:0 20px 50px rgba(14,42,82,.14);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;color:var(--ink);background:var(--paper);line-height:1.75;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,svg{max-width:100%}
+a{color:inherit}
+.wrap{width:min(1160px,92%);margin:0 auto}
+section{padding:92px 0}
+h1,h2,h3{line-height:1.28;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(30px,4.6vw,50px);font-weight:900;color:var(--navy)}
+h3{font-size:20px;font-weight:800}
+p{margin:0}
+.lead{color:var(--muted);font-size:clamp(16px,2vw,19px);margin-top:16px;max-width:780px}
+.eyebrow{display:inline-block;font-weight:900;color:var(--orange);letter-spacing:.14em;font-size:13px;margin-bottom:14px}
+.note{font-size:13px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;text-decoration:none;font-weight:900;border-radius:999px;padding:15px 28px;font-size:16px;transition:transform .25s,box-shadow .25s;font-family:inherit}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:linear-gradient(135deg,var(--orange),var(--amber));color:#fff;box-shadow:0 12px 28px rgba(240,115,0,.35)}
+.btn-ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn-blue{background:var(--blue);color:#fff;box-shadow:0 10px 24px rgba(47,125,225,.3)}
+.btn-small{padding:10px 20px;font-size:14px}
+.btn:disabled{opacity:.55;cursor:default;transform:none}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .85s ease,transform .85s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(251,252,255,.93);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0}
+.logo{display:flex;align-items:center;gap:11px;font-weight:900;font-size:19px;color:var(--navy);text-decoration:none}
+.logo-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--navy),var(--blue) 60%,var(--cyan));display:grid;place-items:center;flex:none;color:#fff;font-size:19px}
+.logo small{display:block;font-size:10.5px;color:var(--muted);font-weight:800;letter-spacing:.08em;line-height:1.2}
+.nav-links{display:flex;gap:24px;font-size:14px;font-weight:800;color:var(--muted)}
+.nav-links a{text-decoration:none}
+.nav-links a:hover{color:var(--blue)}
+@media(max-width:860px){.nav-links{display:none}}
+
+/* hero */
+.hero{background:radial-gradient(900px 500px at 88% -10%,#cfe6ff 0,transparent 60%),radial-gradient(700px 420px at -10% 20%,#ffe9c7 0,transparent 55%),linear-gradient(180deg,var(--skybg),var(--paper));padding:76px 0 84px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:50px;align-items:center}
+.hero-brand{font-size:clamp(20px,2.6vw,26px);font-weight:900;color:var(--blue);letter-spacing:.04em}
+.hero h1{font-size:clamp(40px,6.2vw,70px);font-weight:900;color:var(--navy);margin-top:10px}
+.hero h1 .hl{background:linear-gradient(90deg,var(--orange),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-sub{margin-top:20px;font-size:clamp(16px,2.2vw,20px);color:#3c4c68;max-width:570px}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 6px 18px rgba(14,42,82,.05)}
+.stat b{display:block;font-size:clamp(22px,3vw,32px);color:var(--navy);line-height:1.2}
+.stat b em{font-style:normal;color:var(--orange)}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:800}
+.dash{background:#fff;border-radius:28px;box-shadow:var(--shadow);border:1px solid var(--line);padding:22px;position:relative}
+.dash-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.dash-head b{color:var(--navy);font-size:17px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:900;color:var(--ok)}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--ok);animation:pulse 1.9s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(20,135,90,.45)}70%{box-shadow:0 0 0 9px rgba(20,135,90,0)}100%{box-shadow:0 0 0 0 rgba(20,135,90,0)}}
+.dash-main{background:linear-gradient(135deg,var(--navy),var(--navy2) 55%,var(--blue));color:#fff;border-radius:18px;padding:18px 20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dash-main small{opacity:.85;font-weight:800}
+.dash-main .amount{font-size:34px;font-weight:900;line-height:1.2}
+.dash-main .mini{text-align:right;font-size:13px}
+.dash-main .mini b{font-size:19px}
+.approve-list{display:grid;gap:10px;margin-top:14px}
+.approve-item{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;transition:all .45s}
+.approve-item.done{background:#e9f7f0;border-color:#bfe6d2;opacity:.75}
+.approve-item b{font-size:14.5px;color:var(--navy);display:block;line-height:1.45}
+.approve-item span{font-size:12.5px;color:var(--muted);font-weight:700}
+.approve-btn{flex:none;border:0;cursor:pointer;font-family:inherit;font-weight:900;font-size:13.5px;border-radius:999px;padding:9px 16px;background:var(--blue);color:#fff;transition:all .3s}
+.approve-btn:hover{transform:translateY(-1px)}
+.approve-btn.done{background:var(--ok);cursor:default}
+.dash-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;font-weight:800;color:var(--muted)}
+.dash-foot b{color:var(--orange);font-size:15px}
+@media(max-width:920px){.hero-grid{grid-template-columns:1fr}section{padding:62px 0}}
+@media(max-width:520px){.hero-stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:1/-1}.dash{padding:16px}}
+
+/* generic */
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:920px){.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.g3,.g2{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:0 6px 22px rgba(14,42,82,.05)}
+.card p{color:var(--muted);margin-top:8px;font-size:15px}
+.icon{width:50px;height:50px;border-radius:15px;background:var(--soft);display:grid;place-items:center;margin-bottom:14px;font-size:24px}
+.card .tag{display:inline-block;font-size:12px;font-weight:900;color:var(--orange);background:#fff3e2;border-radius:999px;padding:3px 11px;margin-bottom:10px}
+.big-loss{background:linear-gradient(135deg,var(--navy),var(--navy2) 60%,#1d5aa8);color:#fff;border-radius:26px;padding:clamp(28px,5vw,52px);display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center;margin-top:38px}
+.big-loss h3{font-size:clamp(24px,3.4vw,36px);line-height:1.4}
+.big-loss p{color:rgba(255,255,255,.85);margin-top:12px}
+.loss-nums{display:grid;gap:12px}
+.loss-nums div{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:16px 20px}
+.loss-nums b{font-size:30px;display:block;line-height:1.25}
+.loss-nums b em{font-style:normal;color:#ffc266}
+.loss-nums span{font-size:13px;color:rgba(255,255,255,.82);font-weight:800}
+@media(max-width:820px){.big-loss{grid-template-columns:1fr}}
+
+/* system diagram */
+.system{background:linear-gradient(180deg,#fff,var(--skybg))}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:42px}
+.flow-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 16px;text-align:center;position:relative;box-shadow:0 6px 18px rgba(14,42,82,.05)}
+.flow-card h3{font-size:16.5px;color:var(--navy)}
+.flow-card p{font-size:13px;color:var(--muted);margin-top:8px}
+.flow-card .icon{margin:0 auto 12px}
+.flow-card .hrs{display:inline-block;margin-top:12px;font-weight:900;color:var(--blue);background:var(--soft);border-radius:999px;padding:3px 12px;font-size:13px}
+.flow-card:not(:last-child)::after{content:"";position:absolute;right:-13px;top:44px;width:12px;height:12px;border-top:3px solid var(--amber);border-right:3px solid var(--amber);transform:rotate(45deg);z-index:2}
+.hub{margin-top:20px;background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;border-radius:20px;padding:24px 28px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+.hub b{font-size:20px}
+.hub p{color:rgba(255,255,255,.87);font-size:14px;margin-top:4px}
+.hub .hub-num{text-align:right}
+.hub .hub-num b{font-size:30px;color:#ffc266}
+.hub .hub-num span{display:block;font-size:12.5px;font-weight:800;opacity:.85}
+@media(max-width:980px){.flow{grid-template-columns:1fr 1fr}.flow-card::after{display:none}}
+@media(max-width:520px){.flow{grid-template-columns:1fr}.hub .hub-num{text-align:left}}
+
+/* demo */
+.demo-shell{background:#fff;border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;margin-top:38px}
+.demo-bar{background:linear-gradient(90deg,var(--navy),var(--navy2));color:#fff;padding:16px 22px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.demo-bar b{font-size:17px}
+.demo-badge{background:var(--amber);color:#3a2700;font-size:12px;font-weight:900;border-radius:999px;padding:4px 12px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:2px solid var(--line);background:#fff;color:var(--muted);font-weight:900;font-size:14px;border-radius:999px;padding:9px 17px;cursor:pointer;font-family:inherit;transition:all .25s}
+.tab.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.panel{display:none;padding:24px clamp(16px,3.5vw,34px) 34px;animation:fade .45s ease}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.panel h3{color:var(--navy);font-size:22px;margin-bottom:6px}
+.panel .sub{color:var(--muted);font-size:14.5px;margin-bottom:20px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{background:var(--skybg);border:1px solid var(--line);border-radius:16px;padding:18px}
+.kpi small{font-weight:900;color:var(--muted);font-size:12.5px}
+.kpi b{display:block;font-size:clamp(24px,3.4vw,34px);color:var(--navy);line-height:1.3}
+.kpi b em{font-style:normal;color:var(--orange)}
+.kpi span{font-size:12.5px;color:var(--muted)}
+@media(max-width:820px){.kpis{grid-template-columns:1fr 1fr}}
+.bars{display:grid;gap:11px;margin-top:8px}
+.bar-row{display:grid;grid-template-columns:118px 1fr 104px;gap:12px;align-items:center;font-size:13.5px;font-weight:800}
+.bar-track{background:var(--soft);border-radius:999px;height:21px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--amber),var(--orange));width:0;transition:width 1.05s cubic-bezier(.22,.8,.3,1)}
+.bar-fill.blue{background:linear-gradient(90deg,var(--cyan),var(--blue))}
+.bar-fill.grey{background:#b9c7dc}
+.bar-val{text-align:right;color:var(--navy)}
+@media(max-width:560px){.bar-row{grid-template-columns:82px 1fr 84px;font-size:12.5px}}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:540px}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--skybg);color:var(--navy);font-size:13px}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;font-size:12px;font-weight:900;border-radius:999px;padding:2px 11px}
+.pill-ok{background:#e2f4ea;color:var(--ok)} .pill-warn{background:#fff3e2;color:#b45f06}
+.pill-red{background:#fde7e7;color:var(--red)} .pill-blue{background:var(--soft);color:var(--blue)}
+.pill-grey{background:#edf1f7;color:var(--muted)}
+.toast{margin-top:16px;background:#e9f7f0;border:1.5px solid #bfe6d2;color:#0d5c3a;border-radius:14px;padding:13px 17px;font-weight:800;font-size:14.5px;display:none}
+.toast.show{display:block;animation:fade .4s ease}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;font-family:inherit;font-weight:900;font-size:14px;color:var(--muted);border-radius:999px;padding:8px 18px;cursor:pointer;transition:all .25s}
+.seg button.active{background:var(--navy);color:#fff}
+.demo-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;align-items:center}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:820px){.two-col{grid-template-columns:1fr}}
+.mini-card{border:1.5px solid var(--line);border-radius:16px;padding:18px;background:#fff}
+.mini-card h4{margin:0 0 8px;font-size:15.5px;color:var(--navy)}
+.mini-card p,.mini-card li{font-size:14px;color:#3c4c68}
+.mini-card ul{margin:6px 0 0;padding-left:19px}
+.draft{background:#f7faff;border:1.5px dashed #b9d2f2;border-radius:14px;padding:16px 18px;font-size:14.5px;color:#2c3d5c;white-space:pre-line}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.step{flex:1;min-width:120px;text-align:center;font-size:13px;font-weight:900;color:var(--muted);background:var(--soft);border-radius:12px;padding:10px 8px;transition:all .4s}
+.step.on{background:var(--navy);color:#fff}
+.step.done{background:#e2f4ea;color:var(--ok)}
+.check-item{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:10px;cursor:pointer;transition:all .3s;background:#fff}
+.check-item input{width:20px;height:20px;margin-top:3px;accent-color:var(--blue);flex:none;cursor:pointer}
+.check-item b{font-size:14.5px;color:var(--navy);display:block;line-height:1.5}
+.check-item span{font-size:12.5px;color:var(--muted);font-weight:700}
+.check-item.checked{background:#e9f7f0;border-color:#bfe6d2}
+.progress-track{background:var(--soft);border-radius:999px;height:16px;overflow:hidden;margin:8px 0 18px}
+.progress-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--ok));transition:width .7s cubic-bezier(.22,.8,.3,1)}
+.task-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:11px 2px;font-size:14px}
+.task-row:last-child{border-bottom:0}
+.hidden-box{display:none}
+.hidden-box.show{display:block;animation:fade .5s ease}
+.site-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:10px}
+.site-row b{color:var(--navy);font-size:14.5px}
+.site-row span{font-size:12.5px;color:var(--muted);font-weight:700;display:block}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#top"><span class="logo-mark">空</span><span>Cuu（空）<small>株式会社ei-life</small></span></a>
+    <nav class="nav-links">
+      <a href="#pain">困りごと</a><a href="#system">全体像</a><a href="#demo">触れるデモ</a>
+      <a href="#day">社長の1日</a><a href="#price">価格</a><a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-primary btn-small" href="#next">2週間実測を相談</a>
+  </div>
+</header>
+
+<!-- 1. ヒーロー -->
+<div class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="hero-brand">Cuu（空）― 一人社長向けAI統括システム</p>
+      <h1>社長は、<span class="hl">承認だけ。</span></h1>
+      <p class="hero-sub">問い合わせ・見積・制作進行・保守監視・請求・期限・会議記録。散らかった確認作業をAIが下書き・整理し、社長の前に「承認待ち」だけを並べます。一人〜少人数の会社を、細切れ確認から解放します。</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#demo">触れるデモを見る</a>
+        <a class="btn btn-ghost" href="#price">価格と回収期間</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><b>年<em>864</em>時間</b><span>対象業務の削減（標準試算）</span></div>
+        <div class="stat"><b>省力化 <em>60.0%</em></b><span>1,440時間 → 576時間</span></div>
+        <div class="stat"><b>触る回数 <em>4〜6回</em></b><span>1日20〜30回の細切れ確認から</span></div>
+      </div>
+      <p class="note" style="margin-top:14px">※数字は仮置きの試算です。導入前に2週間の実測で、御社の実数に置き換えます。</p>
+    </div>
+    <div class="dash" aria-label="社長の朝ダッシュボードのイメージ">
+      <div class="dash-head"><b>☀️ 社長の朝ダッシュボード</b><span class="live"><i></i>本日の要約</span></div>
+      <div class="dash-main">
+        <div><small>今月の請求見込み</small><div class="amount">¥2,480,000</div><small>入金予定 9件・遅延 0件</small></div>
+        <div class="mini">承認待ち<br><b id="heroApproveCount">3件</b><br><small>期限が近いもの 2件</small></div>
+      </div>
+      <div class="approve-list" id="heroApproveList">
+        <div class="approve-item"><div><b>新規問い合わせへの一次回答＋見積ドラフト</b><span>AI下書き済み・金額確認のみ</span></div><button class="approve-btn" data-hero-approve>承認</button></div>
+        <div class="approve-item"><div><b>保守サイト月次報告書（30サイト分）</b><span>自動生成済み・異常1件の説明つき</span></div><button class="approve-btn" data-hero-approve>承認</button></div>
+        <div class="approve-item"><div><b>今週の請求書ドラフト 4件</b><span>宛名・金額の最終確認のみ</span></div><button class="approve-btn" data-hero-approve>承認</button></div>
+      </div>
+      <div class="dash-foot"><span>朝の確認 <b>5分</b>＋承認まとめ <b>3回×10分</b></span><span id="heroApproveMsg">「承認」を押してみてください</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. 困りごと→放置損失 -->
+<section id="pain">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow">困りごと</span>
+      <h2>社長の時間は、<br>「確認」で溶けていく。</h2>
+      <p class="lead">メール、LINE、フォーム、チャット、カレンダー、書類。仕事そのものより、仕事を確認する作業が1日を細切れにします。一人〜少人数の会社ほど、社長が全ての窓口になり、提案や制作といった本来業務が後回しになります。</p>
+    </div>
+    <div class="grid g3" style="margin-top:40px">
+      <div class="card reveal"><div class="icon">📥</div><span class="tag">問い合わせ・見積</span><h3>開くたびに、ゼロから考える</h3><p>内容把握、料金表探し、計算、文書作成、送信、記録。問い合わせ1件で約12ステップ。返信が遅れるほど、受注の機会も逃げます。</p></div>
+      <div class="card reveal"><div class="icon">🧭</div><span class="tag">制作進行・修正指示</span><h3>指示がチャットに埋もれる</h3><p>修正指示はLINEとメールに散らばり、遡って転記する毎日。誰の何が、どこまで進んだかが見えず、催促と確認が増えます。</p></div>
+      <div class="card reveal"><div class="icon">🛡️</div><span class="tag">保守監視・報告書</span><h3>異常に気づくのが、お客様より後</h3><p>保守サイトが増えるほど、死活確認と月次報告書が重くなります。障害の一次切り分けも社長に集中しがちです。</p></div>
+      <div class="card reveal"><div class="icon">🧾</div><span class="tag">請求・期限・書類</span><h3>期限は、頭の中にある</h3><p>請求書、入金確認、契約更新、補助金の締切、必要書類。1つ見落とせば、入金遅れや申請機会の喪失に直結します。</p></div>
+      <div class="card reveal"><div class="icon">🎙️</div><span class="tag">会議記録・共有</span><h3>決めたことが、残らない</h3><p>会議の記録・要約・タスク化・共有に毎回1時間超。決定事項が曖昧なまま、次の確認作業を生みます。</p></div>
+      <div class="card reveal"><div class="icon">👤</div><span class="tag">属人化</span><h3>社長が止まると、全部止まる</h3><p>全ての確認が社長を通る構造では、休めません。担当者不在時の対応遅れと期限見落としが、常に隣り合わせです。</p></div>
+    </div>
+    <div class="big-loss reveal">
+      <div>
+        <h3>放置すると、年1,440時間。<br>人件費換算で約432万円分です。</h3>
+        <p>対象5業務の合計は、チームで年1,440時間（1日あたり6.0時間）。人件費単価3,000円/時（仮置き）で換算すると年約432万円分に相当します。さらに1日20〜30回の細切れ確認が、集中すべき仕事の時間を分断し続けます。</p>
+        <p style="font-size:13px;opacity:.8">※時間・単価はいずれも仮置きの試算です。導入前に2週間の実測で御社の実数に置き換え、効果が見込めない場合は規模を縮小してご提案します。</p>
+      </div>
+      <div class="loss-nums">
+        <div><b>年<em>1,440</em>時間</b><span>対象5業務の合計（1日6.0時間）</span></div>
+        <div><b>約<em>432</em>万円分/年</b><span>人件費換算（3,000円/時・仮置き）</span></div>
+        <div><b>1日<em>20〜30</em>回</b><span>細切れの確認作業</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. 全体像 -->
+<section class="system" id="system">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow">統括システム全体像</span>
+      <h2>Cuu（空）が全部集めて、<br>社長には承認だけを渡す。</h2>
+      <p class="lead">5つの業務をAIが下書き・整理し、送信・金額・品質の最終判断だけを人が行います。完全自動化ではなく、「人の確認を最小に、判断は確実に」という設計です。</p>
+    </div>
+    <div class="flow reveal">
+      <div class="flow-card"><div class="icon">📥</div><h3>問い合わせ・見積</h3><p>メール・LINE・フォームを集約・分類し、料金表と過去案件から一次回答と見積ドラフトを生成</p><span class="hrs">360 → 144時間/年</span></div>
+      <div class="flow-card"><div class="icon">🧭</div><h3>制作進行・修正指示</h3><p>修正指示を案件ごとに自動整理し、担当へ采配。進捗一覧と期限リマインドまで</p><span class="hrs">420 → 168時間/年</span></div>
+      <div class="flow-card"><div class="icon">🛡️</div><h3>保守監視・報告書</h3><p>死活監視・エラー検知は常時自動。月次報告書と障害の修正指示書ドラフトを自動生成</p><span class="hrs">300 → 120時間/年</span></div>
+      <div class="flow-card"><div class="icon">🧾</div><h3>請求・期限・書類</h3><p>期限を自動検知して事前通知。書類チェックリストと請求ドラフトを自動生成</p><span class="hrs">180 → 72時間/年</span></div>
+      <div class="flow-card"><div class="icon">🎙️</div><h3>会議記録・共有</h3><p>文字起こし・要約・決定事項とタスクの抽出、共有文の下書きまで自動</p><span class="hrs">180 → 72時間/年</span></div>
+    </div>
+    <div class="hub reveal">
+      <div><b>☀️ 社長の朝ダッシュボードに、全部集まります</b><p>今日やること、承認待ち、期限が近いもの、売上・請求見込み、異常通知。朝5分＋承認まとめ3回（各10分）で1日が回ります。</p></div>
+      <div class="hub-num"><b>年864時間削減</b><span>標準試算・省力化指数60.0%（仮置き）</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. 触れるデモ -->
+<section id="demo">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow">触れるデモ</span>
+      <h2>説明より、触ってください。</h2>
+      <p class="lead">下のデモは、実際に押して変化が見えるモックです。表示データはすべて架空で、実AI・実決済・実データ接続・実送信は行いません。「承認して送信」も画面上の表示が変わるだけです。</p>
+    </div>
+    <div class="demo-shell reveal">
+      <div class="demo-bar"><b>Cuu（空）デモ ― 社長の1画面</b><span class="demo-badge">モック／架空データ</span></div>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="dashboard">☀️ 朝ダッシュボード</button>
+        <button class="tab" data-tab="inquiry">📥 問い合わせ・見積</button>
+        <button class="tab" data-tab="progress">🧭 案件進行</button>
+        <button class="tab" data-tab="monitor">🛡️ 保守監視・報告書</button>
+        <button class="tab" data-tab="billing">🧾 請求・期限</button>
+        <button class="tab" data-tab="meeting">🎙️ 会議記録</button>
+        <button class="tab" data-tab="effect">📉 削減効果</button>
+      </div>
+
+      <!-- 朝ダッシュボード -->
+      <div class="panel active" id="panel-dashboard">
+        <h3>社長の朝ダッシュボード</h3>
+        <p class="sub">朝1回、5分で開く画面。今日やること・承認待ち・期限・請求見込み・異常が一画面に集まります。承認ボタンを押すと件数が減ります。</p>
+        <div class="kpis">
+          <div class="kpi"><small>今日やること</small><b id="kpiToday">5<em>件</em></b><span>優先順に自動整理済み</span></div>
+          <div class="kpi"><small>承認待ち</small><b id="kpiApprove">4<em>件</em></b><span>下書きはAI作成済み</span></div>
+          <div class="kpi"><small>今月の請求見込み</small><b>¥248<em>万</em></b><span>入金予定9件・遅延0件</span></div>
+          <div class="kpi"><small>異常通知</small><b id="kpiAlert">1<em>件</em></b><span>保守サイトの応答遅延</span></div>
+        </div>
+        <div class="two-col" style="margin-top:18px">
+          <div class="mini-card">
+            <h4>✅ 承認待ち（押すと処理されます）</h4>
+            <div id="dashApproveList">
+              <div class="approve-item"><div><b>一次回答＋見積ドラフト（新規問い合わせ）</b><span>金額確認のみ・約2分</span></div><button class="approve-btn" data-dash-approve>承認</button></div>
+              <div class="approve-item" style="margin-top:10px"><div><b>修正指示の担当采配（3案件）</b><span>優先順位の確認のみ</span></div><button class="approve-btn" data-dash-approve>承認</button></div>
+              <div class="approve-item" style="margin-top:10px"><div><b>月次報告書（保守30サイト分）</b><span>異常1件の説明つき</span></div><button class="approve-btn" data-dash-approve>承認</button></div>
+              <div class="approve-item" style="margin-top:10px"><div><b>請求書ドラフト 4件</b><span>宛名・金額の最終確認</span></div><button class="approve-btn" data-dash-approve>承認</button></div>
+            </div>
+            <div class="toast" id="dashToast"></div>
+          </div>
+          <div class="mini-card">
+            <h4>⏰ 期限が近いもの</h4>
+            <div class="task-row"><span>補助金申請の提出締切</span><span class="pill pill-red">あと3日</span></div>
+            <div class="task-row"><span>契約更新の意思確認（2社）</span><span class="pill pill-warn">あと7日</span></div>
+            <div class="task-row"><span>請求書発行（月末分）</span><span class="pill pill-blue">あと9日</span></div>
+            <h4 style="margin-top:18px">📋 今日やること（優先順）</h4>
+            <div class="task-row"><span>1. 承認まとめ（午前）</span><span class="pill pill-grey">10分</span></div>
+            <div class="task-row"><span>2. 提案資料の最終確認</span><span class="pill pill-grey">30分</span></div>
+            <div class="task-row"><span>3. 顧客打ち合わせ（要約は自動）</span><span class="pill pill-grey">60分</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 問い合わせ・見積 -->
+      <div class="panel" id="panel-inquiry">
+        <h3>問い合わせ → AI一次回答 → 見積ドラフト → 承認送信</h3>
+        <p class="sub">今は1件12ステップ。導入後は「開く → 確認・微修正 → 承認送信」の3ステップです。ケースを選んで、承認送信まで押してみてください。</p>
+        <div class="seg" id="inquirySeg">
+          <button class="active" data-inquiry="0">ケースA：サイト制作の相談</button>
+          <button data-inquiry="1">ケースB：保守の追加相談</button>
+          <button data-inquiry="2">ケースC：補助金活用の相談</button>
+        </div>
+        <div class="steps">
+          <div class="step done" id="inqStep1">1. 集約・分類（自動）</div>
+          <div class="step on" id="inqStep2">2. 確認・微修正（社長）</div>
+          <div class="step" id="inqStep3">3. 承認して送信</div>
+        </div>
+        <div class="two-col">
+          <div class="mini-card"><h4>📩 受信した問い合わせ（自動分類済み）</h4><p id="inqBody"></p><p style="margin-top:10px"><span class="pill pill-blue" id="inqMeta"></span></p></div>
+          <div class="mini-card"><h4>🤖 AI一次回答案＋見積ドラフト</h4><div class="draft" id="inqDraft"></div></div>
+        </div>
+        <div class="demo-actions">
+          <button class="btn btn-primary btn-small" id="btnInqSend">承認して送信</button>
+          <button class="btn btn-ghost btn-small" id="btnInqReset">最初に戻す</button>
+          <span class="note">※デモのため実送信はされません。送信・金額の最終判断は常に人が行う設計です。</span>
+        </div>
+        <div class="toast" id="inqToast"></div>
+      </div>
+
+      <!-- 案件進行 -->
+      <div class="panel" id="panel-progress">
+        <h3>案件進行・修正指示の自動整理</h3>
+        <p class="sub">LINE・メールに散らばった修正指示を、案件ごとに自動整理して担当へ采配します。「自動整理を実行」を押してみてください。</p>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>💬 届いた修正指示（未整理）</h4>
+            <div id="rawMessages">
+              <div class="task-row"><span>LINE：「トップの写真、明るい方に差し替えて」</span><span class="pill pill-grey">未整理</span></div>
+              <div class="task-row"><span>メール：「料金表の金額を新価格に」</span><span class="pill pill-grey">未整理</span></div>
+              <div class="task-row"><span>LINE：「予約ボタンを目立たせたい」</span><span class="pill pill-grey">未整理</span></div>
+              <div class="task-row"><span>メール：「スマホで文字が小さい箇所の修正」</span><span class="pill pill-grey">未整理</span></div>
+            </div>
+            <div class="demo-actions"><button class="btn btn-blue btn-small" id="btnOrganize">自動整理を実行</button></div>
+          </div>
+          <div class="mini-card">
+            <h4>🧭 整理後の案件ボード</h4>
+            <div id="organizedBoard"><p class="note">まだ整理されていません。左のボタンを押すと、案件・担当・期限に振り分けられます。</p></div>
+          </div>
+        </div>
+        <div class="toast" id="progToast"></div>
+        <div class="table-wrap" style="margin-top:18px">
+          <table>
+            <tr><th>案件</th><th>進捗</th><th>次の期限</th><th>社長の確認</th></tr>
+            <tr><td>サイト制作 A社</td><td><span class="pill pill-blue">制作中 70%</span></td><td>金曜：中間確認</td><td>写真差し替えの承認のみ</td></tr>
+            <tr><td>LP制作 B社</td><td><span class="pill pill-warn">修正対応中</span></td><td>明日：修正反映</td><td>優先順位の確認のみ</td></tr>
+            <tr><td>保守 C社ほか29サイト</td><td><span class="pill pill-ok">監視中・正常</span></td><td>月末：月次報告書</td><td>報告書の承認のみ</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- 保守監視・報告書 -->
+      <div class="panel" id="panel-monitor">
+        <h3>保守監視・月次報告書の自動生成</h3>
+        <p class="sub">死活監視とエラー検知は常時自動。異常時は一次切り分けと修正指示書ドラフトまで用意し、月次報告書は自動生成されます。</p>
+        <div class="kpis">
+          <div class="kpi"><small>保守対象サイト</small><b>30<em>サイト</em></b><span>常時監視中</span></div>
+          <div class="kpi"><small>正常</small><b id="kpiNormal">29<em>件</em></b><span>応答・表示とも正常</span></div>
+          <div class="kpi"><small>要確認</small><b id="kpiWarn">1<em>件</em></b><span>応答遅延を検知</span></div>
+          <div class="kpi"><small>報告書作成時間</small><b>30分→<em>確認のみ</em></b><span>1サイトあたり（試算）</span></div>
+        </div>
+        <div style="margin-top:18px">
+          <div class="site-row"><div><b>サイトA（コーポレート）</b><span>応答 0.4秒・エラーなし</span></div><span class="pill pill-ok">正常</span></div>
+          <div class="site-row"><div><b>サイトB（予約ページ）</b><span>応答 0.6秒・エラーなし</span></div><span class="pill pill-ok">正常</span></div>
+          <div class="site-row" id="warnSite"><div><b>サイトC（通販ページ）</b><span id="warnSiteText">応答 3.8秒に遅延。一次切り分け：画像容量の増加が原因の可能性。修正指示書ドラフト作成済み。</span></div><span class="pill pill-warn" id="warnPill">要確認</span></div>
+        </div>
+        <div class="demo-actions">
+          <button class="btn btn-blue btn-small" id="btnReport">月次報告書を自動生成</button>
+          <button class="btn btn-ghost btn-small" id="btnResolve">修正指示を承認（対応開始）</button>
+        </div>
+        <div class="mini-card hidden-box" id="reportBox" style="margin-top:16px">
+          <h4>📄 月次報告書ドラフト（自動生成）</h4>
+          <div class="draft">【保守月次報告書】対象30サイト
+・稼働率：99.9%（停止 0件）
+・要確認：1件（サイトCの応答遅延。原因切り分けと修正指示書を添付）
+・実施作業：セキュリティ更新 30件、バックアップ確認 30件
+・来月の予定：定期更新と表示速度の改善提案
+※社長の承認後に、お客様へ送付されます（デモでは実送信しません）。</div>
+        </div>
+        <div class="toast" id="monitorToast"></div>
+      </div>
+
+      <!-- 請求・期限 -->
+      <div class="panel" id="panel-billing">
+        <h3>請求・期限・書類チェックリスト</h3>
+        <p class="sub">期限は自動検知して事前通知。必要書類はチェックリスト化され、請求ドラフトまで用意されます。チェックを入れてみてください。</p>
+        <p style="font-weight:900;color:var(--navy)">今月の書類・期限チェック　<span id="checkCount">0 / 5 完了</span></p>
+        <div class="progress-track"><div class="progress-fill" id="checkProgress"></div></div>
+        <div id="checkList">
+          <label class="check-item"><input type="checkbox" data-check><span><b>請求書ドラフト 4件の宛名・金額確認</b><span>ドラフト作成済み・承認のみ／期限：月末</span></span></label>
+          <label class="check-item"><input type="checkbox" data-check><span><b>入金確認（予定9件）</b><span>遅延0件・自動照合済み</span></span></label>
+          <label class="check-item"><input type="checkbox" data-check><span><b>補助金申請の必要書類チェック</b><span>不足：納税証明書1件（取得手順つき）／締切まであと3日</span></span></label>
+          <label class="check-item"><input type="checkbox" data-check><span><b>契約更新の意思確認（2社）</b><span>案内文ドラフト作成済み／あと7日</span></span></label>
+          <label class="check-item"><input type="checkbox" data-check><span><b>領収書の宛名・振込名義の確認</b><span>推測で決めず、確認してから発行</span></span></label>
+        </div>
+        <div class="toast" id="billingToast"></div>
+        <div class="table-wrap" style="margin-top:18px">
+          <table>
+            <tr><th>期限</th><th>内容</th><th>通知タイミング</th><th>状態</th></tr>
+            <tr><td>あと3日</td><td>補助金申請の提出締切</td><td>14日前・7日前・3日前</td><td><span class="pill pill-red">書類1件不足</span></td></tr>
+            <tr><td>あと7日</td><td>契約更新の意思確認（2社）</td><td>30日前・7日前</td><td><span class="pill pill-warn">案内ドラフト済み</span></td></tr>
+            <tr><td>あと9日</td><td>月末請求書の発行</td><td>7日前</td><td><span class="pill pill-blue">ドラフト済み</span></td></tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- 会議記録 -->
+      <div class="panel" id="panel-meeting">
+        <h3>会議記録の要約・決定事項・タスク抽出</h3>
+        <p class="sub">会議1回あたり約70分の記録・要約・共有が、確認約28分（標準試算）になります。「要約を生成」を押してみてください。</p>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>🎙️ 会議メモ（文字起こし済み・抜粋）</h4>
+            <p>「来月のキャンペーンは、まず既存のお客様向けに案内しましょう。LPは今週中に原案を出して、来週月曜に最終確認。予算は上限を決めて、超える場合は事前に相談を。報告書の形式は前回と同じでお願いします。」</p>
+            <div class="demo-actions"><button class="btn btn-blue btn-small" id="btnMeeting">要約・決定事項・タスクを生成</button></div>
+          </div>
+          <div class="mini-card hidden-box" id="meetingResult">
+            <h4>📝 要約（自動生成）</h4>
+            <p>来月キャンペーンは既存顧客向けを優先。LP原案は今週中、最終確認は来週月曜。予算上限を超える場合は事前相談。報告書形式は前回踏襲。</p>
+            <h4 style="margin-top:14px">✅ 決定事項</h4>
+            <ul><li>案内先：既存のお客様を優先</li><li>LP最終確認：来週月曜</li><li>予算：上限超過時は事前相談</li></ul>
+            <h4 style="margin-top:14px">📌 抽出タスク（担当・期限つき）</h4>
+            <div id="meetingTasks">
+              <label class="check-item"><input type="checkbox" data-task><span><b>LP原案の作成</b><span>担当：制作／期限：今週金曜</span></span></label>
+              <label class="check-item"><input type="checkbox" data-task><span><b>既存顧客向け案内文の下書き</b><span>担当：AI下書き→社長承認／期限：来週水曜</span></span></label>
+              <label class="check-item"><input type="checkbox" data-task><span><b>予算上限の明記と共有</b><span>担当：社長／期限：明日</span></span></label>
+            </div>
+          </div>
+        </div>
+        <div class="toast" id="meetingToast"></div>
+      </div>
+
+      <!-- 削減効果 -->
+      <div class="panel" id="panel-effect">
+        <h3>削減効果：年1,440時間 → どこまで減るか</h3>
+        <p class="sub">標準ケースと保守的ケースを切り替えてください。数字は仮置きの試算で、導入前の2週間実測で御社の実数に置き換えます。</p>
+        <div class="seg" id="caseSeg">
+          <button class="active" data-case="standard">標準ケース（確認が40%まで減少）</button>
+          <button data-case="conservative">保守的ケース（確認が60%残る）</button>
+        </div>
+        <div class="kpis" style="margin-top:20px">
+          <div class="kpi"><small>削減時間</small><b id="effHours">864<em>時間/年</em></b><span id="effHoursSub">1,440 → 576時間</span></div>
+          <div class="kpi"><small>省力化指数</small><b id="effIndex">60.0<em>%</em></b><span>削減 ÷ 現在時間</span></div>
+          <div class="kpi"><small>削減額（人件費換算）</small><b id="effMoney">259.2<em>万円/年</em></b><span>単価3,000円/時・仮置き</span></div>
+          <div class="kpi"><small>600万円の回収期間</small><b id="effPayback">約2.3<em>年</em></b><span id="effPaybackSub">自己負担200万円なら約0.8年</span></div>
+        </div>
+        <h4 style="margin:24px 0 10px;color:var(--navy)">業務別：現在 → 導入後（時間/年）</h4>
+        <div class="bars" id="effectBars"></div>
+        <div class="two-col" style="margin-top:22px">
+          <div class="mini-card"><h4>🕐 1日の操作比較</h4>
+            <div class="task-row"><span>今：細切れ確認</span><b>20〜30回・対象業務6.0時間/日</b></div>
+            <div class="task-row"><span>導入後：朝ダッシュボード1回（5分）＋承認まとめ3回（各10分）</span><b id="effDay">4〜6回・2.4時間/日</b></div>
+            <div class="task-row"><span>問い合わせ1件のステップ</span><b>12 → 3ステップ</b></div>
+          </div>
+          <div class="mini-card"><h4>💡 空いた時間の使い道（例）</h4>
+            <p id="effUse">削減864時間の半分（432時間）を有償の制作・保守業務に振り向けると、時間単価8,000円（仮置き）で年345.6万円の増収見込みです。残りは品質確認と新規事業の準備に充てられます。</p>
+          </div>
+        </div>
+        <p class="note" style="margin-top:16px">※回収期間は削減額のみで計算した保守的な試算です（付加価値の増加分を含めるとさらに短くなります）。成果を保証するものではありません。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. 社長の1日 -->
+<section id="day" style="background:linear-gradient(180deg,#fff,var(--skybg))">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow">社長の1日</span>
+      <h2>細切れ確認20〜30回から、<br>朝5分＋承認3回へ。</h2>
+      <p class="lead">変わるのは作業量だけではありません。「いつ確認が来るか分からない」状態から、「決めた時間にまとめて承認する」状態へ変わります。</p>
+    </div>
+    <div class="grid g2" style="margin-top:40px">
+      <div class="card reveal">
+        <span class="tag">今の1日</span>
+        <h3>開いて、探して、転記して、また開く</h3>
+        <div class="task-row"><span>朝：メール・LINE・フォームを順に確認</span><span class="pill pill-grey">6回以上開く</span></div>
+        <div class="task-row"><span>問い合わせ対応：料金表を探して計算・文書作成</span><span class="pill pill-grey">1件12ステップ</span></div>
+        <div class="task-row"><span>修正指示：チャットを遡って転記・伝達・催促</span><span class="pill pill-grey">毎日105分</span></div>
+        <div class="task-row"><span>保守確認・報告書づくり</span><span class="pill pill-grey">月30サイト分</span></div>
+        <div class="task-row"><span>期限の突き合わせ（頭・カレンダー・書類）</span><span class="pill pill-grey">常時気になる</span></div>
+        <div class="task-row"><span><b>合計</b></span><b>触る回数20〜30回・対象業務6.0時間/日</b></div>
+      </div>
+      <div class="card reveal" style="border:2px solid var(--blue)">
+        <span class="tag" style="color:var(--blue);background:var(--soft)">Cuu（空）導入後の1日</span>
+        <h3>朝に見て、まとめて承認する</h3>
+        <div class="task-row"><span>朝：ダッシュボードを1回開く（今日・異常・期限）</span><span class="pill pill-blue">5分</span></div>
+        <div class="task-row"><span>承認まとめ確認（午前・午後・夕方）</span><span class="pill pill-blue">3回×10分</span></div>
+        <div class="task-row"><span>問い合わせ：下書き確認・微修正・承認送信</span><span class="pill pill-blue">1件3ステップ</span></div>
+        <div class="task-row"><span>異常・期限：通知が来たときだけ触る</span><span class="pill pill-blue">必要な時だけ</span></div>
+        <div class="task-row"><span>空いた時間：提案・制作・品質確認・新規事業</span><span class="pill pill-ok">本来業務へ</span></div>
+        <div class="task-row"><span><b>合計</b></span><b>触る回数4〜6回・対象業務2.4時間/日（標準）</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:42px;align-items:stretch}
+@media(max-width:960px){.price-grid{grid-template-columns:1fr}}
+.price-card{background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:30px 26px;display:flex;flex-direction:column;box-shadow:0 6px 22px rgba(14,42,82,.05)}
+.price-card.featured{border:3px solid var(--orange);box-shadow:0 22px 48px rgba(240,115,0,.18);position:relative}
+.price-badge{position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--orange),var(--amber));color:#fff;font-weight:900;font-size:13px;border-radius:999px;padding:6px 20px;white-space:nowrap}
+.price-card h3{color:var(--navy);font-size:21px}
+.price-card .who{color:var(--muted);font-size:14px;margin-top:6px}
+.price-amount{font-size:clamp(34px,4vw,44px);font-weight:900;color:var(--navy);line-height:1.2;margin-top:18px}
+.price-amount small{font-size:15px;color:var(--muted);font-weight:800}
+.price-tax{font-size:13.5px;color:var(--muted);font-weight:800}
+.price-card ul{margin:18px 0 0;padding:0;list-style:none}
+.price-card li{font-size:14.5px;padding:7px 0 7px 26px;position:relative;border-bottom:1px dashed var(--line)}
+.price-card li:last-child{border-bottom:0}
+.price-card li::before{content:"✓";position:absolute;left:2px;color:var(--ok);font-weight:900}
+.price-card li.no{color:var(--muted)}
+.price-card li.no::before{content:"―";color:#b9c7dc}
+.price-card .breakdown{margin-top:16px;background:var(--skybg);border-radius:14px;padding:14px 16px;font-size:13.5px;color:#3c4c68}
+.price-card .breakdown b{color:var(--navy)}
+.price-card .spacer{flex:1}
+.price-card .btn{margin-top:22px;justify-content:center}
+.flow-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px}
+@media(max-width:960px){.flow-steps{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.flow-steps{grid-template-columns:1fr}}
+.step-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px}
+.step-card .num{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;font-weight:900;display:grid;place-items:center;margin-bottom:12px}
+.step-card p{color:var(--muted);font-size:14px;margin-top:6px}
+.faq-item{border:1.5px solid var(--line);border-radius:16px;margin-bottom:12px;background:#fff;overflow:hidden}
+.faq-q{width:100%;text-align:left;border:0;background:#fff;font-family:inherit;font-weight:900;font-size:16px;color:var(--navy);padding:19px 22px;cursor:pointer;display:flex;justify-content:space-between;gap:14px;align-items:center}
+.faq-q .mark{flex:none;width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--blue);display:grid;place-items:center;font-size:18px;transition:transform .35s}
+.faq-item.open .faq-q .mark{transform:rotate(45deg)}
+.faq-a{display:none;padding:0 22px 20px;color:#3c4c68;font-size:15px}
+.faq-item.open .faq-a{display:block;animation:fade .4s ease}
+.cta-box{background:linear-gradient(135deg,var(--navy),var(--navy2) 55%,var(--blue));color:#fff;border-radius:28px;padding:clamp(32px,5.5vw,60px);text-align:center}
+.cta-box h2{color:#fff}
+.cta-box p{color:rgba(255,255,255,.88);max-width:680px;margin:16px auto 0}
+footer{background:var(--navy);color:rgba(255,255,255,.85);padding:52px 0 40px;font-size:13.5px}
+footer .logo{color:#fff}
+footer a{color:#ffc266}
+.foot-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:32px}
+@media(max-width:720px){.foot-grid{grid-template-columns:1fr}}
+</style>
+
+<!-- 6. 価格 -->
+<section id="price">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow">価格</span>
+      <h2>補助金があっても、なくても、<br>買う理由がある価格に。</h2>
+      <p class="lead">真ん中の「おまかせ完成コース」が、5業務すべてを自社専用に構築する標準プランです。入口は自分で作る前提、全部任せるは移行・運用まで含みます。金額はすべて税抜表示で、税込価格も併記します。</p>
+    </div>
+    <div class="price-grid">
+      <div class="price-card reveal">
+        <h3>自分で作る入口コース</h3>
+        <p class="who">設計図と雛形を受け取り、自社で構築・運用したい会社向け</p>
+        <div class="price-amount">198<small>万円（税抜）</small></div>
+        <p class="price-tax">税込 217.8万円</p>
+        <ul>
+          <li>業務棚卸しと統括設計（承認フロー設計）</li>
+          <li>朝ダッシュボードの雛形構築</li>
+          <li>承認フロー1業務分の実装（例：問い合わせ・見積）</li>
+          <li>接続設定サポートと運用研修</li>
+          <li class="no">5業務すべての専用構築は含みません</li>
+          <li class="no">既存データ移行の代行は含みません</li>
+          <li class="no">保守監視基盤・セキュリティ診断は含みません</li>
+        </ul>
+        <div class="breakdown"><b>内訳（税抜）：</b>統括設計・業務棚卸し48万円／ダッシュボード雛形構築90万円／接続設定サポート30万円／運用研修30万円＝198万円<br><b>600万円案との関係：</b>全体の約1/3の範囲を先に作る入口です。残り4業務は後から追加構築できます。</div>
+        <div class="spacer"></div>
+        <a class="btn btn-ghost" href="#next">入口コースを相談</a>
+      </div>
+      <div class="price-card featured reveal">
+        <span class="price-badge">★ おすすめ ― 5業務まるごと</span>
+        <h3>おまかせ完成コース</h3>
+        <p class="who">問い合わせから会議記録まで、5業務すべてを自社専用に構築して渡します</p>
+        <div class="price-amount">600<small>万円（税抜）</small></div>
+        <p class="price-tax">税込 660万円</p>
+        <ul>
+          <li>5業務すべての専用構築（下書き・整理・承認フロー）</li>
+          <li>朝ダッシュボード＋承認まとめ運用の設計</li>
+          <li>保守監視基盤（死活監視・エラー検知・報告書自動生成）</li>
+          <li>既存データ移行・連携設定の一部</li>
+          <li>クラウドサービス利用費（対象期間分）</li>
+          <li>セキュリティ診断</li>
+          <li class="no">送信・金額・品質の最終承認は人が行います（代行しません）</li>
+        </ul>
+        <div class="breakdown"><b>内訳（税抜）：</b>システム構築420万円（専用構築360万円＋連携・監視基盤60万円）／外注費90万円／クラウド利用費60万円／セキュリティ診断30万円＝600万円</div>
+        <div class="spacer"></div>
+        <a class="btn btn-primary" href="#next">おまかせ完成を相談</a>
+      </div>
+      <div class="price-card reveal">
+        <h3>全部任せるコース</h3>
+        <p class="who">移行・運用ルール整備・伴走まで含め、社長は承認だけにしたい会社向け</p>
+        <div class="price-amount">980<small>万円（税抜）</small></div>
+        <p class="price-tax">税込 1,078万円</p>
+        <ul>
+          <li>おまかせ完成コースの全内容</li>
+          <li>既存データ移行の全部代行</li>
+          <li>運用ルール整備と社内研修（複数回）</li>
+          <li>運用伴走12か月（月次レビュー・改善提案）</li>
+          <li>セキュリティ診断（拡張範囲）</li>
+          <li class="no">無制限の改修は含みません（範囲は契約時に確定）</li>
+          <li class="no">補助金の申請代行は含みません</li>
+        </ul>
+        <div class="breakdown"><b>内訳（税抜）：</b>システム構築620万円／外注費140万円／クラウド利用費90万円／セキュリティ診断50万円／運用伴走・研修80万円＝980万円<br><b>600万円案との関係：</b>構築範囲は同じ5業務で、移行・運用・伴走の手間まで引き受ける分が上乗せです。</div>
+        <div class="spacer"></div>
+        <a class="btn btn-ghost" href="#next">全部任せるを相談</a>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-top:36px">
+      <div class="card reveal">
+        <div class="icon">🏛️</div>
+        <h3>補助金を使う場合（おまかせ完成600万円の試算）</h3>
+        <div class="task-row"><span>対象経費（税抜）</span><b>600万円</b></div>
+        <div class="task-row"><span>補助率2/3の場合</span><b>補助400万円・自己負担200万円</b></div>
+        <div class="task-row"><span>補助率1/2の場合</span><b>補助300万円・自己負担300万円</b></div>
+        <div class="task-row"><span>回収期間（標準・削減額のみ）</span><b>自己負担200万円なら約0.8年</b></div>
+        <div class="task-row"><span>回収期間（保守的・削減額のみ）</span><b>自己負担200万円なら約1.2年</b></div>
+        <p style="margin-top:12px">補助金の対象になるのは、導入する会社が自社業務で使う分です。交付決定前に発注・契約はできません。補助金は後払いのため、事業費全額の立替が必要です。申請書類の作成・提出の代行は行わず、採択を保証するものでもありません。補助率・上限は会社の規模や制度の回により変わります。</p>
+      </div>
+      <div class="card reveal">
+        <div class="icon">💴</div>
+        <h3>補助金なし（通常販売）でも買う理由</h3>
+        <div class="task-row"><span>削減額（標準・人件費換算）</span><b>年259.2万円</b></div>
+        <div class="task-row"><span>600万円の回収期間（標準）</span><b>約2.3年</b></div>
+        <div class="task-row"><span>600万円の回収期間（保守的）</span><b>約3.5年</b></div>
+        <div class="task-row"><span>空いた時間の増収見込み（例）</span><b>年345.6万円</b></div>
+        <p style="margin-top:12px">削減額だけで約2.3年（保守的でも約3.5年）で回収できる試算です。さらに、返信速度の向上による受注機会、期限見落としの防止、社長が休める体制は、金額換算に入れていません。補助金の有無で判断を止めず、実測の数字で判断できるよう、まず2週間の実測から始めます。</p>
+      </div>
+    </div>
+    <p class="note" style="margin-top:18px">※価格・削減時間・単価・回収期間はいずれも仮置きの試算です。実際の金額は業務範囲と実測結果で確定します。消費税分は補助対象経費に含まれない場合があり、自己負担は税抜ベースの試算です。</p>
+  </div>
+</section>
+
+<!-- 7. 導入の流れ -->
+<section id="flow" style="background:linear-gradient(180deg,#fff,var(--skybg))">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow">導入の流れ</span>
+      <h2>いきなり契約ではなく、<br>実測の数字から決めます。</h2>
+      <p class="lead">効果が見込めない場合は、規模を縮小するか見送る判断も含めてご提案します。補助金を使う場合は、交付決定後の発注・構築が前提です。</p>
+    </div>
+    <div class="flow-steps reveal">
+      <div class="step-card"><div class="num">1</div><h3>2週間の実測</h3><p>対象5業務の時間と件数を測り、削減見込みを御社の実数で試算します。ここで効果が小さいと分かれば、無理に進めません。</p></div>
+      <div class="step-card"><div class="num">2</div><h3>設計と見積の確定</h3><p>料金表・過去案件・承認ルールに合わせた専用設計を行い、機能・工程ごとの内訳つき見積を確定します。</p></div>
+      <div class="step-card"><div class="num">3</div><h3>発注・構築</h3><p>補助金を使う場合は交付決定後に発注・契約し、構築を開始します。期間は範囲により異なり、契約時に工程表で確定します。</p></div>
+      <div class="step-card"><div class="num">4</div><h3>運用と改善</h3><p>朝ダッシュボード＋承認まとめの運用を開始。削減時間の実績を測り、承認フローを少しずつ最適化します。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. FAQ・次の行動 -->
+<section id="faq">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow">FAQ</span>
+      <h2>導入前に、よく聞かれること。</h2>
+    </div>
+    <div style="margin-top:36px" class="reveal">
+      <div class="faq-item"><button class="faq-q">AIが勝手にお客様へ送信することはありますか？<span class="mark">＋</span></button><div class="faq-a">ありません。送信・金額・品質の最終判断は常に人が行う設計です。AIは下書きと整理までを担当し、社長が「承認」して初めて送信されます。このページのデモも実送信は行いません。</div></div>
+      <div class="faq-item"><button class="faq-q">年864時間削減は、必ず実現しますか？<span class="mark">＋</span></button><div class="faq-a">仮置きの試算であり、成果を保証するものではありません。現在時間1,440時間自体が試算の前提のため、導入前に2週間の実測で御社の実数に置き換えます。確認が60%残る保守的ケースでも年576時間・指数40.0%の試算です。実測で効果が小さい場合は規模縮小をご提案します。</div></div>
+      <div class="faq-item"><button class="faq-q">補助金は必ず使えますか？申請も代行してもらえますか？<span class="mark">＋</span></button><div class="faq-a">補助金は制度の要件・会社の規模・審査により変わり、採択を保証するものではありません。対象になるのは導入会社が自社業務で使う分で、交付決定前に発注・契約はできません。申請書類の作成・提出の代行は行いませんが、必要書類のチェックリスト化など、御社が準備するための支援は行います。</div></div>
+      <div class="faq-item"><button class="faq-q">一人社長でも使えますか？少人数でも効果はありますか？<span class="mark">＋</span></button><div class="faq-a">一人〜少人数の会社を想定した設計です。対象業務の時間が小さい場合は、入口コース（198万円・税抜）で1業務から始める形もご提案します。まず実測で、どの業務に時間が集まっているかを確認します。</div></div>
+      <div class="faq-item"><button class="faq-q">既存のメールやLINE、ツールはそのまま使えますか？<span class="mark">＋</span></button><div class="faq-a">既存の窓口を集約する設計を基本とします。連携可否はお使いのツールにより異なるため、設計段階で確認し、連携できない部分は運用方法を含めてご提案します。</div></div>
+      <div class="faq-item"><button class="faq-q">導入後、社長が触る時間はどれくらいですか？<span class="mark">＋</span></button><div class="faq-a">標準試算では、朝ダッシュボード1回（5分）＋承認まとめ3回（各10分）、異常・期限通知の対応のみで、触る回数は1日4〜6回です。対象業務はチーム合計6.0時間/日から2.4時間/日になる試算です。</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="next" style="padding-top:20px">
+  <div class="wrap">
+    <div class="cta-box reveal">
+      <span class="eyebrow" style="color:#ffc266">次の行動</span>
+      <h2>まずは、2週間の実測から。</h2>
+      <p>Cuu（空）が御社でどれだけ時間を減らせるかは、実測の数字で判断できます。対象5業務の時間と件数を2週間測り、削減見込みと最適なコースをご提案します。効果が見込めなければ、その時点で見送っていただいて構いません。</p>
+      <div class="hero-cta" style="justify-content:center">
+        <a class="btn btn-primary" href="#demo">デモをもう一度触る</a>
+        <a class="btn btn-ghost" href="#price">価格を確認する</a>
+      </div>
+      <p style="font-size:13px;opacity:.85;margin-top:20px">株式会社ei-life「Cuu（空）」― 社長は、承認だけ。</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <a class="logo" href="#top"><span class="logo-mark">空</span><span>Cuu（空）<small style="color:rgba(255,255,255,.7)">株式会社ei-life</small></span></a>
+      <p style="margin-top:14px">一人〜少人数の社長向けAI統括システム。問い合わせ・見積・制作進行・保守監視・請求・期限・会議記録をAIが下書き・整理し、社長は承認だけで回します。</p>
+    </div>
+    <div>
+      <p><b style="color:#fff">このページについて</b></p>
+      <p style="margin-top:8px">本ページは販売説明用のモック／デモです。表示データはすべて架空で、実AI・実決済・実データ接続・実送信は行いません。削減時間・金額・回収期間は仮置きの試算であり、成果や補助金の採択を保証するものではありません。実際の効果と金額は、導入前の実測と設計で確定します。</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  function $(s,c){return (c||document).querySelector(s);}
+  function $$(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s));}
+  function toast(id,msg){var t=$(id);if(!t)return;t.textContent=msg;t.classList.add("show");}
+
+  /* reveal */
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}});},{threshold:.12});
+    $$(".reveal").forEach(function(el){io.observe(el);});
+  }else{$$(".reveal").forEach(function(el){el.classList.add("in");});}
+
+  /* hero approvals */
+  var heroLeft=3;
+  $$("[data-hero-approve]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      if(btn.classList.contains("done"))return;
+      btn.classList.add("done");btn.textContent="承認済み ✓";
+      btn.closest(".approve-item").classList.add("done");
+      heroLeft=Math.max(0,heroLeft-1);
+      $("#heroApproveCount").textContent=heroLeft+"件";
+      $("#heroApproveMsg").textContent=heroLeft===0?"承認待ちゼロ。朝の確認は完了です。":"残り"+heroLeft+"件。承認だけで進みます。";
+    });
+  });
+
+  /* tabs */
+  var effectPlayed=false;
+  $$(".tab").forEach(function(tab){
+    tab.addEventListener("click",function(){
+      $$(".tab").forEach(function(t){t.classList.remove("active");});
+      $$(".panel").forEach(function(p){p.classList.remove("active");});
+      tab.classList.add("active");
+      $("#panel-"+tab.getAttribute("data-tab")).classList.add("active");
+      if(tab.getAttribute("data-tab")==="effect"&&!effectPlayed){effectPlayed=true;renderEffect(currentCase,true);}
+    });
+  });
+
+  /* dashboard approvals */
+  var dashLeft=4;
+  $$("[data-dash-approve]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      if(btn.classList.contains("done"))return;
+      btn.classList.add("done");btn.textContent="承認済み ✓";
+      btn.closest(".approve-item").classList.add("done");
+      dashLeft=Math.max(0,dashLeft-1);
+      $("#kpiApprove").innerHTML=dashLeft+"<em>件</em>";
+      toast("#dashToast",dashLeft===0?"承認待ちがゼロになりました。次の承認まとめは午後です。":"承認しました。残りの承認待ちは"+dashLeft+"件です。");
+    });
+  });
+
+  /* inquiry */
+  var inquiries=[
+    {body:"「ホームページのリニューアルを検討しています。予約機能も付けたいのですが、費用と期間を教えてください。」（フォーム経由）",
+     meta:"分類：サイト制作・新規 ／ 優先度：高",
+     draft:"お問い合わせありがとうございます。\n予約機能つきリニューアルの概算は、制作費◯◯万円（税抜）〜、期間は約◯週間です。\n詳細は無料相談で、現在のサイトとご希望を伺ってから確定見積をお出しします。\nご都合のよい日時を2〜3候補いただけますか。\n※金額・期間は社長確認後に確定します。"},
+    {body:"「保守をお願いしているサイトに、キャンペーン用ページを追加できますか。来月から使いたいです。」（LINE経由）",
+     meta:"分類：保守・追加制作 ／ 優先度：中",
+     draft:"ご相談ありがとうございます。\nキャンペーン用ページの追加は、制作費◯◯万円（税抜）〜で、来月開始に間に合う工程でご提案できます。\n掲載内容の原稿と写真をご共有いただければ、確定見積と工程表をお送りします。\n※金額・工程は社長確認後に確定します。"},
+    {body:"「AIツールの導入に補助金が使えると聞きました。自社でも対象になりますか。」（メール経由）",
+     meta:"分類：補助金活用の相談 ／ 優先度：高",
+     draft:"お問い合わせありがとうございます。\n補助金の対象可否は、会社の規模・導入内容・制度の回により変わります。\nまずは2週間の業務実測で削減見込みを確認し、対象になり得るかをご一緒に判定しましょう。\nなお、申請書類の作成・提出の代行は行っておりません。\n※対象可否・採択を保証するものではありません。"}
+  ];
+  var inqIndex=0,inqSent=false;
+  function renderInquiry(){
+    var q=inquiries[inqIndex];
+    $("#inqBody").textContent=q.body;
+    $("#inqMeta").textContent=q.meta;
+    $("#inqDraft").textContent=q.draft;
+    inqSent=false;
+    $("#inqStep2").className="step on";$("#inqStep3").className="step";
+    var b=$("#btnInqSend");b.disabled=false;b.textContent="承認して送信";
+    $("#inqToast").classList.remove("show");
+  }
+  $$("#inquirySeg button").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      $$("#inquirySeg button").forEach(function(x){x.classList.remove("active");});
+      btn.classList.add("active");
+      inqIndex=parseInt(btn.getAttribute("data-inquiry"),10);
+      renderInquiry();
+    });
+  });
+  $("#btnInqSend").addEventListener("click",function(){
+    if(inqSent)return;inqSent=true;
+    $("#inqStep2").className="step done";$("#inqStep3").className="step done";
+    this.disabled=true;this.textContent="送信済み ✓（デモ）";
+    toast("#inqToast","承認して送信しました（デモのため実送信はされません）。今の12ステップが、開く→確認・微修正→承認送信の3ステップになりました。");
+  });
+  $("#btnInqReset").addEventListener("click",renderInquiry);
+  renderInquiry();
+
+  /* progress organize */
+  $("#btnOrganize").addEventListener("click",function(){
+    $("#organizedBoard").innerHTML=
+      '<div class="task-row"><span><b>A社サイト</b>：トップ写真の差し替え</span><span class="pill pill-blue">担当：制作／期限：明日</span></div>'+
+      '<div class="task-row"><span><b>B社LP</b>：料金表を新価格へ＋予約ボタン強調</span><span class="pill pill-blue">担当：制作／期限：明日</span></div>'+
+      '<div class="task-row"><span><b>C社サイト</b>：スマホ文字サイズ修正</span><span class="pill pill-warn">担当：制作／期限：明後日</span></div>'+
+      '<p class="note" style="margin-top:10px">案件・担当・期限に振り分け済み。社長は優先順位の確認だけです。</p>';
+    $$("#rawMessages .pill").forEach(function(p){p.className="pill pill-ok";p.textContent="整理済み";});
+    toast("#progToast","4件の修正指示を3案件に自動整理し、担当へ采配しました（デモ）。");
+  });
+
+  /* monitor */
+  $("#btnReport").addEventListener("click",function(){
+    $("#reportBox").classList.add("show");
+    toast("#monitorToast","月次報告書ドラフトを自動生成しました。社長の承認後に送付される流れです（デモでは実送信しません）。");
+  });
+  $("#btnResolve").addEventListener("click",function(){
+    $("#kpiNormal").innerHTML='30<em>件</em>';
+    $("#kpiWarn").innerHTML='0<em>件</em>';
+    $("#kpiAlert").innerHTML='0<em>件</em>';
+    $("#warnPill").className="pill pill-ok";$("#warnPill").textContent="対応中";
+    $("#warnSiteText").textContent="修正指示を承認済み。担当が対応を開始しました。完了後に自動で再計測します。";
+    toast("#monitorToast","修正指示を承認しました。異常通知は解消扱いとなり、対応状況はダッシュボードに表示されます（デモ）。");
+  });
+
+  /* billing checklist */
+  function updateCheck(){
+    var boxes=$$("[data-check]"),done=0;
+    boxes.forEach(function(b){
+      b.closest(".check-item").classList.toggle("checked",b.checked);
+      if(b.checked)done++;
+    });
+    $("#checkCount").textContent=done+" / "+boxes.length+" 完了";
+    $("#checkProgress").style.width=(boxes.length?done/boxes.length*100:0)+"%";
+    if(done===boxes.length)toast("#billingToast","今月の書類・期限チェックがすべて完了しました。期限の見落としを防ぐ仕組みです。");
+  }
+  $$("[data-check]").forEach(function(b){b.addEventListener("change",updateCheck);});
+  updateCheck();
+
+  /* meeting */
+  $("#btnMeeting").addEventListener("click",function(){
+    $("#meetingResult").classList.add("show");
+    toast("#meetingToast","要約・決定事項・タスクを生成しました。社長は確認・微修正だけです（デモ）。");
+  });
+  $$("[data-task]").forEach(function(b){
+    b.addEventListener("change",function(){b.closest(".check-item").classList.toggle("checked",b.checked);});
+  });
+
+  /* effect */
+  var cases={
+    standard:{hours:864,index:"60.0",money:"259.2",payback:"約2.3",paybackSub:"自己負担200万円なら約0.8年",sub:"1,440 → 576時間",day:"4〜6回・2.4時間/日",
+      after:[144,168,120,72,72],
+      use:"削減864時間の半分（432時間）を有償の制作・保守業務に振り向けると、時間単価8,000円（仮置き）で年345.6万円の増収見込みです。残りは品質確認と新規事業の準備に充てられます。"},
+    conservative:{hours:576,index:"40.0",money:"172.8",payback:"約3.5",paybackSub:"自己負担200万円なら約1.2年",sub:"1,440 → 864時間",day:"4〜6回・3.6時間/日",
+      after:[216,252,180,108,108],
+      use:"保守的ケースでも年576時間の削減試算です。半分（288時間）を有償業務に振り向けると、時間単価8,000円（仮置き）で年230.4万円の増収見込みです。"}
+  };
+  var labels=["問い合わせ・見積","制作進行・修正指示","保守監視・報告書","請求・期限・書類","会議記録・共有"];
+  var before=[360,420,300,180,180];
+  var currentCase="standard";
+  function countUp(el,target,decimals,suffix){
+    var start=null,dur=900;
+    function frame(ts){
+      if(!start)start=ts;
+      var p=Math.min(1,(ts-start)/dur),v=target*(1-Math.pow(1-p,3));
+      el.innerHTML=v.toFixed(decimals)+suffix;
+      if(p<1&&window.requestAnimationFrame)requestAnimationFrame(frame);
+      else el.innerHTML=target.toFixed(decimals)+suffix;
+    }
+    if(window.requestAnimationFrame)requestAnimationFrame(frame);
+    else el.innerHTML=target.toFixed(decimals)+suffix;
+  }
+  function renderEffect(name,animate){
+    currentCase=name;
+    var c=cases[name];
+    if(animate){
+      countUp($("#effHours"),c.hours,0,"<em>時間/年</em>");
+      countUp($("#effIndex"),parseFloat(c.index),1,"<em>%</em>");
+      countUp($("#effMoney"),parseFloat(c.money),1,"<em>万円/年</em>");
+    }else{
+      $("#effHours").innerHTML=c.hours+"<em>時間/年</em>";
+      $("#effIndex").innerHTML=c.index+"<em>%</em>";
+      $("#effMoney").innerHTML=c.money+"<em>万円/年</em>";
+    }
+    $("#effHoursSub").textContent=c.sub;
+    $("#effPayback").innerHTML=c.payback+"<em>年</em>";
+    $("#effPaybackSub").textContent=c.paybackSub;
+    $("#effDay").textContent=c.day;
+    $("#effUse").textContent=c.use;
+    var max=420,html="";
+    labels.forEach(function(lb,i){
+      html+='<div class="bar-row"><span>'+lb+'</span><span class="bar-track"><span class="bar-fill grey" data-w="'+(before[i]/max*100)+'" style="display:block"></span></span><span class="bar-val">現在 '+before[i]+'時間</span></div>';
+      html+='<div class="bar-row"><span style="color:var(--blue)">→ 導入後</span><span class="bar-track"><span class="bar-fill blue" data-w="'+(c.after[i]/max*100)+'" style="display:block"></span></span><span class="bar-val">'+c.after[i]+'時間（−'+(before[i]-c.after[i])+'）</span></div>';
+    });
+    $("#effectBars").innerHTML=html;
+    requestAnimationFrame(function(){
+      setTimeout(function(){$$("#effectBars .bar-fill").forEach(function(f){f.style.width=f.getAttribute("data-w")+"%";});},30);
+    });
+  }
+  $$("#caseSeg button").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      $$("#caseSeg button").forEach(function(x){x.classList.remove("active");});
+      btn.classList.add("active");
+      renderEffect(btn.getAttribute("data-case"),true);
+    });
+  });
+  renderEffect("standard",false);
+
+  /* faq */
+  $$(".faq-item").forEach(function(item){
+    $(".faq-q",item).addEventListener("click",function(){item.classList.toggle("open");});
+  });
+})();
+</script>
+</body>
+</html>
